@@ -91,6 +91,74 @@ const firebaseConfig = {
   appId: "1:1075652295715:web:7b8102ebebffcf88444596",
   measurementId: "G-EKBYF70XMT"
 };
+  
+const { initializeApp } = await import(
+  "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js"
+);
+
+const {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile
+} = await import(
+  "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js"
+);
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.register = async function() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const message = document.getElementById("message");
+
+  if (!name || !email || !password) {
+    message.innerText = "সব তথ্য পূরণ করুন।";
+    return;
+  }
+
+  try {
+    const result = await createUserWithEmailAndPassword(
+      auth, email, password
+    );
+
+    await updateProfile(result.user, {
+      displayName: name
+    });
+
+    message.innerText = "অ্যাকাউন্ট তৈরি সফল হয়েছে!";
+  } catch (error) {
+    message.innerText = error.message;
+  }
+};
+
+window.login = async function() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    message.innerText = "লগইন সফল হয়েছে!";
+  } catch (error) {
+    message.innerText = error.message;
+  }
+};
+
+window.logout = async function() {
+  try {
+    await signOut(auth);
+    document.getElementById("message").innerText =
+      "আপনি লগআউট করেছেন।";
+  } catch (error) {
+    document.getElementById("message").innerText = error.message;
+  }
+};
+</script>
    </script>
 </body>
 </html>
